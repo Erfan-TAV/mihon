@@ -5,6 +5,7 @@ import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -82,6 +83,7 @@ fun LibraryTab() {
     }
 
     Scaffold(
+        topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
         topBar = { scrollBehavior ->
             val title = state.getToolbarTitle(
                 defaultTitle = stringResource(MR.strings.label_library),
@@ -110,8 +112,7 @@ fun LibraryTab() {
                         }
                     }
                 },
-                // For scroll overlay when no tab
-                scrollBehavior = scrollBehavior.takeIf { !state.showCategoryTabs },
+                scrollBehavior = scrollBehavior,
             )
         },
         bottomBar = {

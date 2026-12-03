@@ -79,7 +79,7 @@ data object SettingsMainScreen : NavKey {
         val topBarState = rememberTopAppBarState()
 
         Scaffold(
-            topBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topBarState),
+            topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topBarState),
             topBar = { scrollBehavior ->
                 AppBar(
                     title = stringResource(MR.strings.label_settings),
@@ -112,8 +112,7 @@ data object SettingsMainScreen : NavKey {
                             LaunchedEffect(Unit) {
                                 state.animateScrollToItem(it)
                                 if (it > 0) {
-                                    // Lift scroll
-                                    topBarState.contentOffset = topBarState.heightOffsetLimit
+                                    topBarState.heightOffset = topBarState.heightOffsetLimit
                                 }
                             }
                         }

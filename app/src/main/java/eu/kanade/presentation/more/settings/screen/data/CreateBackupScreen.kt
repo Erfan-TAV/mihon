@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
@@ -62,6 +63,7 @@ fun CreateBackupScreen() {
     }
 
     Scaffold(
+        topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
         topBar = {
             AppBar(
                 title = stringResource(MR.strings.pref_create_backup),

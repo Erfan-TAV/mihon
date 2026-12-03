@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.stats
 
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -21,6 +22,7 @@ fun StatsScreen() {
     val state by viewModel.state.collectAsState()
 
     Scaffold(
+        topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
         topBar = { scrollBehavior ->
             AppBar(
                 title = stringResource(MR.strings.label_stats),

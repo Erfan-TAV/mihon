@@ -41,6 +41,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Pick and save backups and library exports in Samsung's My Files where it's installed ([@Erfan-TAV](https://github.com/Erfan-TAV))
 - Move the tabs into a floating One UI bar with Library, Recents and Browse, and a search button beside it that opens a search field at the bottom. Recents switches between Updates and History, and More opens from the ⋮ menu at the top ([@Erfan-TAV](https://github.com/Erfan-TAV))
 - Going back slides the page off to the side like One UI, following your finger during the back gesture ([@Erfan-TAV](https://github.com/Erfan-TAV))
+- Show the screen's title large at the top of the home tabs, settings and other list screens, as in One UI. It shrinks into the toolbar as you scroll, and stays small in landscape and while searching ([@Erfan-TAV](https://github.com/Erfan-TAV))
 
 ### Improved
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))

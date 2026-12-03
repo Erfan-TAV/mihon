@@ -9,9 +9,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.TopAppBarState
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -65,9 +68,14 @@ fun Scaffold(
                 if (fabHeight == 0) 0.dp else with(density) { fabHeight.toDp() } + FabSpacing
             }
         }
-        content(paddingValues)
+        CompositionLocalProvider(LocalTopBarState provides topBarScrollBehavior.state) {
+            content(paddingValues)
+        }
     }
 }
+
+/** State of the enclosing [Scaffold]'s top bar, so pull-to-refresh can let a collapsed bar expand first. */
+internal val LocalTopBarState = compositionLocalOf<TopAppBarState?> { null }
 
 private class FabAwarePaddingValues(
     private val base: PaddingValues,

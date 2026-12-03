@@ -8,6 +8,9 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -29,12 +32,17 @@ fun PullRefresh(
     content: @Composable () -> Unit,
 ) {
     val state = rememberPullToRefreshState()
+    val topBarState = LocalTopBarState.current
+    val topBarExpanded by remember(topBarState) {
+        derivedStateOf { topBarState == null || topBarState.heightOffset == 0f }
+    }
     Box(
         modifier = modifier
             .pullToRefresh(
                 isRefreshing = refreshing,
                 state = state,
-                enabled = enabled,
+                // Pulling down opens a collapsed top bar before it refreshes.
+                enabled = enabled && topBarExpanded,
                 onRefresh = onRefresh,
             ),
     ) {

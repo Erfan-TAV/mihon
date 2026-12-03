@@ -56,6 +56,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
 import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.components.LocalSearchOpen
 import eu.kanade.presentation.util.rememberAnimatedVectorPainter
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.browse.BrowseShowExtensionsEvent
@@ -233,7 +234,10 @@ fun HomeScreen() {
     ) {
         Box(Modifier.fillMaxSize()) {
             val tabStateHolder = rememberSaveableStateHolder()
-            CompositionLocalProvider(LocalFloatingBarHeight provides floatingBarHeight) {
+            CompositionLocalProvider(
+                LocalFloatingBarHeight provides floatingBarHeight,
+                LocalSearchOpen provides searchOpen,
+            ) {
                 NavigatorDisplay(
                     navigator = tabNavigator,
                     entryDecorators = listOf(

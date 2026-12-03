@@ -1,6 +1,7 @@
 package eu.kanade.presentation.more.settings
 
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.components.AppBar
@@ -15,6 +16,7 @@ fun PreferenceScaffold(
     itemsProvider: @Composable () -> List<Preference>,
 ) {
     Scaffold(
+        topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
         topBar = {
             AppBar(
                 title = stringResource(titleRes),

@@ -1,10 +1,17 @@
 package eu.kanade.presentation.components
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -17,6 +24,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TooltipAnchorPosition
@@ -28,7 +36,10 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -37,18 +48,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.drop
@@ -63,6 +81,7 @@ import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
 import tachiyomi.presentation.core.util.runOnEnterKeyPressed
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 import tachiyomi.presentation.core.util.showSoftKeyboard
+import kotlin.math.roundToInt
 
 @Composable
 fun AppBar(
@@ -131,9 +150,57 @@ fun AppBar(
 
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
+    val containerColor = backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
+        elevation = if (isActionMode) 3.dp else 0.dp,
+    )
+    val collapsingState = scrollBehavior?.state?.takeIf { !scrollBehavior.isPinned }
+    val expandedTitleHeight = expandedTitleHeight(enabled = collapsingState != null && !LocalSearchOpen.current)
+    val expandedTitleHeightPx = with(LocalDensity.current) { expandedTitleHeight.toPx() }
+    val titleFadePx = with(LocalDensity.current) { ExpandedTitleFade.toPx() }
+    val shownTitleHeight = { (expandedTitleHeightPx + (collapsingState?.heightOffset ?: 0f)).coerceAtLeast(0f) }
+    val titleCollapsed by remember(collapsingState, expandedTitleHeightPx, titleFadePx) {
+        derivedStateOf { shownTitleHeight() < titleFadePx }
+    }
+    SideEffect {
+        if (collapsingState == null) return@SideEffect
+        collapsingState.heightOffsetLimit = -expandedTitleHeightPx
+        // Clamps the offset into the new limit.
+        collapsingState.heightOffset = collapsingState.heightOffset
+    }
+
     Column(
-        modifier = modifier,
+        modifier = modifier.then(
+            if (collapsingState != null) {
+                Modifier
+                    .background(containerColor)
+                    .windowInsetsPadding(TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Top))
+            } else {
+                Modifier
+            },
+        ),
     ) {
+        if (expandedTitleHeight > 0.dp) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clipToBounds()
+                    .layout { measurable, constraints ->
+                        val fullHeight = expandedTitleHeightPx.roundToInt()
+                        val shownHeight = shownTitleHeight().roundToInt()
+                        val placeable = measurable.measure(
+                            constraints.copy(minHeight = fullHeight, maxHeight = fullHeight),
+                        )
+                        layout(placeable.width, shownHeight) { placeable.place(0, shownHeight - fullHeight) }
+                    }
+                    .graphicsLayer { alpha = ((shownTitleHeight() - titleFadePx) / titleFadePx).coerceIn(0f, 1f) }
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (!titleCollapsed) {
+                    ProvideTextStyle(MaterialTheme.typography.headlineLarge) { titleContent() }
+                }
+            }
+        }
         TopAppBar(
             navigationIcon = {
                 if (isActionMode) {
@@ -151,22 +218,48 @@ fun AppBar(
                     }
                 }
             },
-            title = titleContent,
-            actions = actions,
-            colors = run {
-                val containerColor = backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
-                    elevation = if (isActionMode) 3.dp else 0.dp,
-                )
-                // One UI toolbars don't tint when content scrolls under them.
-                TopAppBarDefaults.topAppBarColors(
-                    containerColor = containerColor,
-                    scrolledContainerColor = containerColor,
-                )
+            title = {
+                if (expandedTitleHeight == 0.dp) {
+                    titleContent()
+                } else if (titleCollapsed) {
+                    Box(Modifier.graphicsLayer { alpha = 1f - shownTitleHeight() / titleFadePx }) { titleContent() }
+                }
             },
-            scrollBehavior = scrollBehavior,
+            actions = actions,
+            windowInsets = if (collapsingState != null) {
+                TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Horizontal)
+            } else {
+                TopAppBarDefaults.windowInsets
+            },
+            // One UI toolbars don't tint when content scrolls under them.
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = containerColor,
+                scrolledContainerColor = containerColor,
+            ),
+            // A collapsing bar's height is set above, not by the toolbar.
+            scrollBehavior = scrollBehavior.takeIf { collapsingState == null },
         )
     }
 }
+
+/**
+ * Height of One UI's expanded title above the toolbar, so the whole bar fills about a third of a tall window. Landscape
+ * and short windows get none, as in One UI.
+ */
+@Composable
+private fun expandedTitleHeight(enabled: Boolean): Dp {
+    val configuration = LocalConfiguration.current
+    val windowHeight = configuration.screenHeightDp.dp
+    val tallWindow = windowHeight >= 600.dp && configuration.screenHeightDp > configuration.screenWidthDp
+    val height = if (enabled && tallWindow) windowHeight / 3 - TopAppBarDefaults.TopAppBarExpandedHeight else 0.dp
+    return animateDpAsState(height, label = "expandedTitleHeight").value
+}
+
+/** Height over which the expanded title and the toolbar's title cross-fade as the bar collapses. */
+private val ExpandedTitleFade = 64.dp
+
+/** Whether a search is open over the screen; One UI keeps the app bar collapsed meanwhile. */
+val LocalSearchOpen = compositionLocalOf { false }
 
 @Composable
 fun AppBarTitle(
@@ -304,122 +397,124 @@ fun SearchToolbar(
         }
     }
 
-    AppBar(
-        modifier = modifier,
-        titleContent = {
-            if (searchQuery == null) return@AppBar titleContent()
+    CompositionLocalProvider(LocalSearchOpen provides (LocalSearchOpen.current || searchQuery != null)) {
+        AppBar(
+            modifier = modifier,
+            titleContent = {
+                if (searchQuery == null) return@AppBar titleContent()
 
-            val keyboardController = LocalSoftwareKeyboardController.current
-            val focusManager = LocalFocusManager.current
+                val keyboardController = LocalSoftwareKeyboardController.current
+                val focusManager = LocalFocusManager.current
 
-            val searchAndClearFocus: () -> Unit = f@{
-                val query = searchFieldState.text.toString()
-                if (query.isBlank()) return@f
-                onSearch(query)
-                focusManager.clearFocus()
-                keyboardController?.hide()
-                focusManager.moveFocus(FocusDirection.Next)
-            }
+                val searchAndClearFocus: () -> Unit = f@{
+                    val query = searchFieldState.text.toString()
+                    if (query.isBlank()) return@f
+                    onSearch(query)
+                    focusManager.clearFocus()
+                    keyboardController?.hide()
+                    focusManager.moveFocus(FocusDirection.Next)
+                }
 
-            BasicTextField(
-                state = searchFieldState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester)
-                    .runOnEnterKeyPressed(action = searchAndClearFocus)
-                    .showSoftKeyboard(remember { searchQuery.isEmpty() })
-                    .clearFocusOnSoftKeyboardHide(),
-                textStyle = MaterialTheme.typography.titleMedium.copy(
-                    color = MaterialTheme.colorScheme.onBackground,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 18.sp,
-                ),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                onKeyboardAction = { searchAndClearFocus() },
-                lineLimits = TextFieldLineLimits.SingleLine,
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.onBackground),
-                interactionSource = interactionSource,
-                decorator = TextFieldDefaults.decorator(
+                BasicTextField(
                     state = searchFieldState,
-                    enabled = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester)
+                        .runOnEnterKeyPressed(action = searchAndClearFocus)
+                        .showSoftKeyboard(remember { searchQuery.isEmpty() })
+                        .clearFocusOnSoftKeyboardHide(),
+                    textStyle = MaterialTheme.typography.titleMedium.copy(
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 18.sp,
+                    ),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    onKeyboardAction = { searchAndClearFocus() },
                     lineLimits = TextFieldLineLimits.SingleLine,
-                    outputTransformation = null,
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.onBackground),
                     interactionSource = interactionSource,
-                    placeholder = {
-                        Text(
-                            modifier = Modifier.secondaryItemAlpha(),
-                            text = (placeholderText ?: stringResource(MR.strings.action_search_hint)),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Normal,
-                            ),
-                        )
-                    },
-                    container = {},
-                ),
-            )
-        },
-        navigateUp = if (searchQuery == null) navigateUp else onClickCloseSearch,
-        actions = {
-            key("search") {
-                val onClick = { onChangeSearchQuery("") }
+                    decorator = TextFieldDefaults.decorator(
+                        state = searchFieldState,
+                        enabled = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
+                        outputTransformation = null,
+                        interactionSource = interactionSource,
+                        placeholder = {
+                            Text(
+                                modifier = Modifier.secondaryItemAlpha(),
+                                text = (placeholderText ?: stringResource(MR.strings.action_search_hint)),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Normal,
+                                ),
+                            )
+                        },
+                        container = {},
+                    ),
+                )
+            },
+            navigateUp = if (searchQuery == null) navigateUp else onClickCloseSearch,
+            actions = {
+                key("search") {
+                    val onClick = { onChangeSearchQuery("") }
 
-                if (!searchEnabled) {
-                    // Don't show search action
-                } else if (searchQuery == null) {
-                    TooltipBox(
-                        positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-                        tooltip = {
-                            PlainTooltip {
-                                Text(stringResource(MR.strings.action_search))
-                            }
-                        },
-                        state = rememberTooltipState(),
-                        focusable = false,
-                    ) {
-                        IconButton(
-                            onClick = onClick,
-                        ) {
-                            Icon(
-                                MaterialSymbols.Rounded.Search,
-                                contentDescription = stringResource(MR.strings.action_search),
-                            )
-                        }
-                    }
-                } else if (searchQuery.isNotEmpty()) {
-                    TooltipBox(
-                        positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-                        tooltip = {
-                            PlainTooltip {
-                                Text(stringResource(MR.strings.action_reset))
-                            }
-                        },
-                        state = rememberTooltipState(),
-                        focusable = false,
-                    ) {
-                        IconButton(
-                            onClick = {
-                                searchFieldState.clearText()
-                                onClick()
-                                focusRequester.requestFocus()
+                    if (!searchEnabled) {
+                        // Don't show search action
+                    } else if (searchQuery == null) {
+                        TooltipBox(
+                            positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+                            tooltip = {
+                                PlainTooltip {
+                                    Text(stringResource(MR.strings.action_search))
+                                }
                             },
+                            state = rememberTooltipState(),
+                            focusable = false,
                         ) {
-                            Icon(
-                                MaterialSymbols.Rounded.Close,
-                                contentDescription = stringResource(MR.strings.action_reset),
-                            )
+                            IconButton(
+                                onClick = onClick,
+                            ) {
+                                Icon(
+                                    MaterialSymbols.Rounded.Search,
+                                    contentDescription = stringResource(MR.strings.action_search),
+                                )
+                            }
+                        }
+                    } else if (searchQuery.isNotEmpty()) {
+                        TooltipBox(
+                            positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+                            tooltip = {
+                                PlainTooltip {
+                                    Text(stringResource(MR.strings.action_reset))
+                                }
+                            },
+                            state = rememberTooltipState(),
+                            focusable = false,
+                        ) {
+                            IconButton(
+                                onClick = {
+                                    searchFieldState.clearText()
+                                    onClick()
+                                    focusRequester.requestFocus()
+                                },
+                            ) {
+                                Icon(
+                                    MaterialSymbols.Rounded.Close,
+                                    contentDescription = stringResource(MR.strings.action_reset),
+                                )
+                            }
                         }
                     }
                 }
-            }
 
-            key("actions") { actions() }
-        },
-        isActionMode = false,
-        scrollBehavior = scrollBehavior,
-    )
+                key("actions") { actions() }
+            },
+            isActionMode = false,
+            scrollBehavior = scrollBehavior,
+        )
+    }
 }
 
 @Composable
