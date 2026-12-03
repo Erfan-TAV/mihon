@@ -15,8 +15,9 @@ import com.materialkolor.toColorScheme
 
 internal class MonetColorScheme(context: Context) : BaseColorScheme() {
 
+    // shortcut: read once per theme change, so a new Samsung palette shows when the activity is recreated.
     private val monet = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        MonetSystemColorScheme(context)
+        SamsungColorScheme.fromSettings(context) ?: MonetSystemColorScheme(context)
     } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
         val seed = WallpaperManager.getInstance(context)
             .getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
