@@ -28,6 +28,7 @@ import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.manga.components.LibraryBottomActionMenu
 import eu.kanade.presentation.more.onboarding.GETTING_STARTED_URL
 import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
+import eu.kanade.tachiyomi.ui.home.HomeSearchEvent
 import eu.kanade.tachiyomi.ui.home.ShowBottomNavEvent
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.main.MainActivity
@@ -109,8 +110,6 @@ fun LibraryTab() {
                         }
                     }
                 },
-                searchQuery = state.searchQuery,
-                onSearchQueryChange = viewModel::search,
                 // For scroll overlay when no tab
                 scrollBehavior = scrollBehavior.takeIf { !state.showCategoryTabs },
             )
@@ -250,7 +249,7 @@ fun LibraryTab() {
     // Lets startup be measured up to the library, not just its loading screen
     ReportDrawnWhen { !state.isLoading }
 
-    ResultEffect<LibrarySearchEvent> {
+    ResultEffect<HomeSearchEvent> {
         viewModel.search(it.query)
     }
 
@@ -258,5 +257,3 @@ fun LibraryTab() {
         viewModel.showSettingsDialog()
     }
 }
-
-data class LibrarySearchEvent(val query: String)

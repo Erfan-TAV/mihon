@@ -21,9 +21,13 @@ import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.MangaBottomActionMenu
 import eu.kanade.tachiyomi.data.download.model.Download
+import eu.kanade.tachiyomi.ui.home.RecentsSwitch
+import eu.kanade.tachiyomi.ui.home.TopLevelRoute
+import eu.kanade.tachiyomi.ui.home.withMoreAction
 import eu.kanade.tachiyomi.ui.updates.UpdatesItem
 import eu.kanade.tachiyomi.ui.updates.UpdatesViewModel
 import kotlinx.coroutines.delay
@@ -166,49 +170,63 @@ private fun UpdatesAppBar(
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
 ) {
+    val isActionMode = actionModeCounter > 0
     AppBar(
         modifier = modifier,
-        title = stringResource(MR.strings.label_recent_updates),
+        titleContent = {
+            if (isActionMode) {
+                AppBarTitle(actionModeCounter.toString())
+            } else {
+                RecentsSwitch(TopLevelRoute.Updates)
+            }
+        },
         actions = {
-            AppBarActions(
-                listOf(
-                    AppBar.Action(
-                        title = stringResource(MR.strings.action_filter),
-                        icon = MaterialSymbols.Rounded.FilterList,
-                        iconTint = if (hasFilters) MaterialTheme.colorScheme.active else LocalContentColor.current,
-                        onClick = onFilterClicked,
+            if (isActionMode) {
+                AppBarActions(
+                    listOf(
+                        AppBar.Action(
+                            title = stringResource(MR.strings.action_select_all),
+                            icon = MaterialSymbols.Rounded.SelectAll,
+                            onClick = onSelectAll,
+                        ),
+                        AppBar.Action(
+                            title = stringResource(MR.strings.action_select_inverse),
+                            icon = MaterialSymbols.Rounded.FlipToBack,
+                            onClick = onInvertSelection,
+                        ),
                     ),
-                    AppBar.Action(
-                        title = stringResource(MR.strings.action_view_upcoming),
-                        icon = MaterialSymbols.Rounded.CalendarMonth,
-                        onClick = onCalendarClicked,
+                )
+            } else {
+                AppBarActions(
+                    withMoreAction(
+                        listOf(
+                            AppBar.Action(
+                                title = stringResource(MR.strings.action_filter),
+                                icon = MaterialSymbols.Rounded.FilterList,
+                                iconTint = if (hasFilters) {
+                                    MaterialTheme.colorScheme.active
+                                } else {
+                                    LocalContentColor.current
+                                },
+                                onClick = onFilterClicked,
+                            ),
+                            AppBar.Action(
+                                title = stringResource(MR.strings.action_view_upcoming),
+                                icon = MaterialSymbols.Rounded.CalendarMonth,
+                                onClick = onCalendarClicked,
+                            ),
+                            AppBar.Action(
+                                title = stringResource(MR.strings.action_update_library),
+                                icon = MaterialSymbols.Rounded.Refresh,
+                                onClick = onUpdateLibrary,
+                            ),
+                        ),
                     ),
-                    AppBar.Action(
-                        title = stringResource(MR.strings.action_update_library),
-                        icon = MaterialSymbols.Rounded.Refresh,
-                        onClick = onUpdateLibrary,
-                    ),
-                ),
-            )
+                )
+            }
         },
-        actionModeCounter = actionModeCounter,
+        isActionMode = isActionMode,
         onCancelActionMode = onCancelActionMode,
-        actionModeActions = {
-            AppBarActions(
-                listOf(
-                    AppBar.Action(
-                        title = stringResource(MR.strings.action_select_all),
-                        icon = MaterialSymbols.Rounded.SelectAll,
-                        onClick = onSelectAll,
-                    ),
-                    AppBar.Action(
-                        title = stringResource(MR.strings.action_select_inverse),
-                        icon = MaterialSymbols.Rounded.FlipToBack,
-                        onClick = onInvertSelection,
-                    ),
-                ),
-            )
-        },
         scrollBehavior = scrollBehavior,
     )
 }

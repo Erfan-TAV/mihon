@@ -12,6 +12,7 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.updates.UpdateScreen
 import eu.kanade.presentation.updates.UpdatesDeleteConfirmationDialog
 import eu.kanade.presentation.updates.UpdatesFilterDialog
+import eu.kanade.tachiyomi.ui.home.HomeSearchEvent
 import eu.kanade.tachiyomi.ui.home.ShowBottomNavEvent
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.main.MainActivity
@@ -102,6 +103,8 @@ fun UpdatesTab() {
             (context as? MainActivity)?.ready = true
         }
     }
+
+    ResultEffect<HomeSearchEvent> { viewModel.search(it.query) }
 
     ResultEffect<Unit>(resultKey = TopLevelRoute.Updates.reselectEventKey) {
         navigator.push(DownloadQueueRoute)

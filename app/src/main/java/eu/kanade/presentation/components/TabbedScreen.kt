@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.zIndex
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.tachiyomi.ui.home.withMoreAction
 import kotlinx.coroutines.launch
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.TabText
@@ -48,7 +49,7 @@ fun TabbedScreen(
                 searchEnabled = searchEnabled,
                 searchQuery = if (searchEnabled) searchQuery else null,
                 onChangeSearchQuery = onChangeSearchQuery,
-                actions = { AppBarActions(tab.actions) },
+                actions = { AppBarActions(withMoreAction(tab.actions)) },
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },

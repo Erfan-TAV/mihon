@@ -104,6 +104,9 @@ data object OnboardingRoute : NavKey
 data object StatsRoute : NavKey
 
 @Serializable
+data object MoreRoute : NavKey
+
+@Serializable
 data object SupportUsRoute : NavKey
 
 @Serializable
