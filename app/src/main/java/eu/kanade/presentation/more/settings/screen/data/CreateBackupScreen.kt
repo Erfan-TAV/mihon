@@ -4,11 +4,11 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
@@ -23,6 +23,7 @@ import eu.kanade.presentation.components.WarningBanner
 import eu.kanade.tachiyomi.data.backup.create.BackupCreateWorker
 import eu.kanade.tachiyomi.data.backup.create.BackupCreator
 import eu.kanade.tachiyomi.data.backup.create.BackupOptions
+import eu.kanade.tachiyomi.util.system.CreateDocumentInMyFiles
 import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.launchOrToast
 import eu.kanade.tachiyomi.util.system.toast
@@ -47,7 +48,7 @@ fun CreateBackupScreen() {
     val scope = rememberCoroutineScope()
 
     val chooseBackupDir = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/*"),
+        contract = remember { CreateDocumentInMyFiles("application/octet-stream") },
     ) {
         if (it != null) {
             context.contentResolver.takePersistableUriPermission(

@@ -46,7 +46,9 @@ import eu.kanade.tachiyomi.data.backup.create.BackupCreateWorker
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreWorker
 import eu.kanade.tachiyomi.data.export.LibraryExporter
 import eu.kanade.tachiyomi.data.export.LibraryExporter.ExportOptions
+import eu.kanade.tachiyomi.util.system.CreateDocumentInMyFiles
 import eu.kanade.tachiyomi.util.system.DeviceUtil
+import eu.kanade.tachiyomi.util.system.GetContentInMyFiles
 import eu.kanade.tachiyomi.util.system.launchOrToast
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.workManager
@@ -182,7 +184,7 @@ data object SettingsDataScreen : SearchableSettings {
         val lastAutoBackup by backupPreferences.lastAutoBackupTimestamp.collectAsState()
 
         val chooseBackup = rememberLauncherForActivityResult(
-            ActivityResultContracts.OpenDocument(),
+            GetContentInMyFiles(),
         ) {
             if (it == null) {
                 context.toast(MR.strings.file_null_uri_error)
@@ -233,7 +235,7 @@ data object SettingsDataScreen : SearchableSettings {
                                                 if (DeviceUtil.isMiui && DeviceUtil.isMiuiOptimizationDisabled()) {
                                                     context.toast(MR.strings.restore_miui_warning)
                                                 }
-                                                chooseBackup.launchOrToast(context, arrayOf("*/*"))
+                                                chooseBackup.launchOrToast(context, "*/*")
                                             } else {
                                                 context.toast(MR.strings.restore_in_progress)
                                             }
@@ -347,7 +349,7 @@ data object SettingsDataScreen : SearchableSettings {
         }
 
         val saveFileLauncher = rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.CreateDocument("text/csv"),
+            contract = remember { CreateDocumentInMyFiles("text/csv") },
         ) { uri ->
             uri?.let {
                 scope.launch {
