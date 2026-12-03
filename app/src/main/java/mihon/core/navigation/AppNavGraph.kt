@@ -39,6 +39,7 @@ import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.ui.manga.notes.MangaNotesScreen
 import eu.kanade.tachiyomi.ui.manga.track.TrackInfoDialog
+import eu.kanade.tachiyomi.ui.more.MoreTab
 import eu.kanade.tachiyomi.ui.more.NewUpdateScreen
 import eu.kanade.tachiyomi.ui.more.OnboardingScreen
 import eu.kanade.tachiyomi.ui.stats.StatsScreen
@@ -143,6 +144,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<StatsRoute> {
         StatsScreen()
+    }
+    entry<MoreRoute> {
+        MoreTab()
     }
     entry<SupportUsRoute>(metadata = TwoPaneSettingsScene.fullScreen()) {
         SupportUsScreen()

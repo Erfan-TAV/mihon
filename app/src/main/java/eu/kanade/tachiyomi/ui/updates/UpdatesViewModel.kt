@@ -98,6 +98,8 @@ class UpdatesViewModel(
 
     private val dialog = MutableStateFlow<Dialog?>(null)
 
+    private val searchQuery = MutableStateFlow<String?>(null)
+
     private val downloadStates = MutableStateFlow(emptyMap<Long, Download.State>())
 
     // Progress ticks often, so only the download indicators that read it recompose instead of every tick rebuilding
@@ -181,10 +183,12 @@ class UpdatesViewModel(
         getUpdatesItemPreferenceFlow().distinctUntilChanged { old, new ->
             old.filterDownloaded == new.filterDownloaded
         },
-    ) { updates, _, _, itemPreferences ->
+        searchQuery,
+    ) { updates, _, _, itemPreferences, query ->
         updates
             .toUpdateItems()
             .applyFilters(itemPreferences)
+            .filter { query.isNullOrBlank() || it.update.mangaTitle.contains(query, ignoreCase = true) }
     }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope + subscriberGate, SharingStarted.Eagerly, null)
@@ -447,6 +451,10 @@ class UpdatesViewModel(
 
         selectedPositions[0] = -1
         selectedPositions[1] = -1
+    }
+
+    fun search(query: String?) {
+        searchQuery.value = query
     }
 
     fun setDialog(dialog: Dialog?) {

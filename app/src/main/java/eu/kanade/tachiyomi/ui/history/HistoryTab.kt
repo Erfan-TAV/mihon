@@ -15,6 +15,7 @@ import eu.kanade.presentation.history.HistoryScreen
 import eu.kanade.presentation.history.components.HistoryDeleteAllDialog
 import eu.kanade.presentation.history.components.HistoryDeleteDialog
 import eu.kanade.presentation.manga.DuplicateMangaDialog
+import eu.kanade.tachiyomi.ui.home.HomeSearchEvent
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
@@ -39,7 +40,6 @@ fun HistoryTab() {
     HistoryScreen(
         state = state,
         snackbarHostState = snackbarHostState,
-        onSearchQueryChange = viewModel::updateSearchQuery,
         onClickCover = { navigator.push(MangaRoute(it)) },
         onClickResume = viewModel::getNextChapterForManga,
         onDialogChange = viewModel::setDialog,
@@ -114,6 +114,8 @@ fun HistoryTab() {
             }
         }
     }
+
+    ResultEffect<HomeSearchEvent> { viewModel.updateSearchQuery(it.query) }
 
     ResultEffect<Unit>(resultKey = TopLevelRoute.History.reselectEventKey) {
         openChapter(context, snackbarHostState, viewModel.getNextChapter())
