@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.webgpu
 
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -51,6 +50,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
+import eu.kanade.tachiyomi.util.system.GetContentInMyFiles
 import eu.kanade.tachiyomi.util.system.launchOrToast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -319,7 +319,7 @@ private fun rememberShaderPicker(pref: Preference<List<WebGpuShader>>, sampler: 
     val scope = rememberCoroutineScope()
     var error by remember { mutableStateOf<String?>(null) }
 
-    val pickShader = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    val pickShader = rememberLauncherForActivityResult(GetContentInMyFiles()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             try {
@@ -354,7 +354,7 @@ private fun rememberShaderPicker(pref: Preference<List<WebGpuShader>>, sampler: 
         )
     }
 
-    return { pickShader.launchOrToast(context, arrayOf("*/*")) }
+    return { pickShader.launchOrToast(context, "*/*") }
 }
 
 @Composable
