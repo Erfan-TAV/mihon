@@ -15,6 +15,7 @@ import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import eu.kanade.presentation.more.settings.widget.PreferenceGroupHeader
 import kotlinx.coroutines.delay
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.components.material.oneUiGroupItem
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -60,10 +61,16 @@ fun PreferenceScreen(
                             )
                         }
                     }
+                    // Hidden rows stay composed to animate out, so the card's corners go by the visible ones.
+                    val visibleItems = preference.preferenceItems.filter { it.visible }
                     items(preference.preferenceItems) { item ->
                         PreferenceItem(
                             item = item,
                             highlightKey = highlightKey,
+                            modifier = Modifier.oneUiGroupItem(
+                                index = visibleItems.indexOfFirst { it === item },
+                                count = visibleItems.size,
+                            ),
                         )
                     }
                     item {
@@ -78,6 +85,7 @@ fun PreferenceScreen(
                     PreferenceItem(
                         item = preference,
                         highlightKey = highlightKey,
+                        modifier = Modifier.oneUiGroupItem(index = 0, count = 1),
                     )
                 }
             }
