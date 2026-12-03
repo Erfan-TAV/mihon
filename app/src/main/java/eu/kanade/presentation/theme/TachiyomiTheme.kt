@@ -4,8 +4,10 @@ import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.presentation.theme.colorscheme.BaseColorScheme
@@ -64,10 +66,29 @@ private fun BaseTachiyomiTheme(
                 isDark = isDark,
                 isAmoled = isAmoled,
             )
+                .toOneUi(isDark = isDark, isAmoled = isAmoled)
         },
+        // One UI moves calmer than Expressive's springy overshoot.
+        motionScheme = MotionScheme.standard(),
         content = content,
     )
 }
+
+/**
+ * One UI 9.5's surfaces, measured on a Samsung phone: a near-black page in dark, and in light a soft grey page with
+ * near-white cards. Only the accent follows the theme.
+ */
+private fun ColorScheme.toOneUi(isDark: Boolean, isAmoled: Boolean): ColorScheme = when {
+    isDark && isAmoled -> this
+    isDark -> copy(background = OneUiBlack, surface = OneUiBlack)
+    else -> copy(
+        background = surfaceContainer,
+        surface = surfaceContainer,
+        surfaceContainer = surfaceContainerLowest,
+    )
+}
+
+private val OneUiBlack = Color(0xFF010101)
 
 private fun getThemeColorScheme(
     context: Context,

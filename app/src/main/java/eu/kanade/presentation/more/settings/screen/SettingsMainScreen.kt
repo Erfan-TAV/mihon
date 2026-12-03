@@ -27,6 +27,7 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.more.settings.screen.about.getVersionName
+import eu.kanade.presentation.more.settings.widget.PrefsIconRowTextStart
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import kotlinx.serialization.Serializable
 import mihon.core.navigation.AboutRoute
@@ -48,6 +49,7 @@ import mihon.icons.materialsymbols.rounded.Sync
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
+import tachiyomi.presentation.core.components.material.oneUiGroupItem
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Serializable
@@ -128,7 +130,11 @@ data object SettingsMainScreen : NavKey {
                         key = { _, item -> item.hashCode() },
                     ) { index, item ->
                         val selected = indexSelected == index
-                        var modifier: Modifier = Modifier
+                        var modifier: Modifier = Modifier.oneUiGroupItem(
+                            index = index,
+                            count = items.size,
+                            dividerInset = PrefsIconRowTextStart,
+                        )
                         var contentColor = LocalContentColor.current
                         if (twoPane) {
                             modifier = Modifier

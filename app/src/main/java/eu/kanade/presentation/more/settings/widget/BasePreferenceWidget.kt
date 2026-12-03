@@ -130,3 +130,6 @@ internal val PrefsHorizontalPadding = 16.dp
 internal val PrefsVerticalPadding = 16.dp
 internal val TitleFontSize = 16.sp
 internal val DisabledAlpha = 0.38f
+
+/** Where the title starts in a row with an icon. */
+internal val PrefsIconRowTextStart = PrefsHorizontalPadding + 24.dp + 8.dp + PrefsHorizontalPadding
